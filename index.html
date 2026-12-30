@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="零点开场">
-  <meta name="description" content="零点开场：一部手机，3–10 人的跨年派对竞技游戏。">
+  <meta name="description" content="零点开场：创建房间，朋友各自用手机输房间码加入，3–10 人的跨年派对竞技游戏。">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -16,6 +16,7 @@
   <script src="nian.js" defer></script>
   <script src="dice.js" defer></script>
   <script src="art.js" defer></script>
+  <script src="config.js" defer></script>
   <script src="app.js" defer></script>
   <title>零点开场 · Midnight Club</title>
 </head>
@@ -41,16 +42,37 @@
       <div class="hero-copy">
         <div class="eyebrow hero-label"><i class="live-dot"></i> <span id="edition">跨年派对</span></div>
         <h1 id="hero-title">今晚，<br><em>全员上场。</em></h1>
-        <p>一部手机，七种玩法。拼反应、猜默契、斗心机，<br class="hero-break">用一局热闹的比赛迎接零点。</p>
+        <p>创建房间，朋友各自用手机输房间码加入。七种玩法，<br class="hero-break">拼反应、猜默契、斗心机，用一局热闹的比赛迎接零点。</p>
         <div class="hero-actions">
-          <button class="button primary" id="party-cta" type="button" data-action="setup">创建派对<span data-icon="arrow"></span></button>
-          <span class="hero-note"><span data-icon="people"></span> 3–10 人 · 围桌同玩</span>
+          <button class="button primary" id="party-cta" type="button" data-action="focus-create">创建房间<span data-icon="arrow"></span></button>
+          <span class="hero-note"><span data-icon="people"></span> 3–10 人 · 各自手机联机</span>
         </div>
       </div>
       <button class="clock-tile" type="button" data-action="clock" aria-label="查看跨年倒计时">
         <span><i class="live-dot"></i> 距离零点 <span data-icon="up-right"></span></span>
         <strong id="clock-mini">-- : -- : --</strong>
       </button>
+    </section>
+    <section class="connect" aria-labelledby="connect-heading">
+      <div class="section-head"><div><span class="eyebrow section-kicker">联机 <span></span></span><h2 id="connect-heading">开局或加入</h2></div><p>每人一台手机，房主控制流程</p></div>
+      <div class="connect-grid">
+        <form class="panel connect-card" id="create-form">
+          <div class="panel-heading"><h3>创建房间</h3><span class="tiny-tag tint-lime">当房主</span></div>
+          <label class="field-label" for="create-name">你的昵称</label>
+          <input id="create-name" name="name" maxlength="24" placeholder="比如：阿威" autocomplete="off" autocapitalize="off" enterkeyhint="go">
+          <p class="form-error" id="create-error" role="alert" hidden></p>
+          <button class="button primary wide" type="submit">创建房间<span data-icon="arrow"></span></button>
+        </form>
+        <form class="panel connect-card" id="join-form">
+          <div class="panel-heading"><h3>加入房间</h3><span class="tiny-tag tint-purple">输房间码</span></div>
+          <label class="field-label" for="join-code">房间码</label>
+          <input id="join-code" name="code" maxlength="5" placeholder="5 位字母数字" autocomplete="off" autocapitalize="characters" enterkeyhint="next" style="text-transform:uppercase;letter-spacing:.3em;font-family:var(--mono)">
+          <label class="field-label" for="join-name">你的昵称</label>
+          <input id="join-name" name="name" maxlength="24" placeholder="比如：小美" autocomplete="off" autocapitalize="off" enterkeyhint="go">
+          <p class="form-error" id="join-error" role="alert" hidden></p>
+          <button class="button secondary wide" type="submit">加入房间<span data-icon="arrow"></span></button>
+        </form>
+      </div>
     </section>
     <section class="modes" aria-labelledby="mode-heading">
       <div class="section-head"><div><span class="eyebrow section-kicker">玩法 <span></span></span><h2 id="mode-heading">选个玩法</h2></div><p>可单选，也可以三种混着来</p></div>

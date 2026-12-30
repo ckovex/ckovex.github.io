@@ -348,3 +348,49 @@ button.nian-card.selected .card-name { color: #6b4a26; }
   .play-actions .button { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; } }
+
+/* ---- 联机改造新增 ---- */
+.muted { color: var(--muted); }
+.small { font-size: 11px; }
+.center-text { text-align: center; }
+.tint-gold { --accent: var(--gold); }
+.spin { animation: mc-spin 1.6s linear infinite; }
+@keyframes mc-spin { to { transform: rotate(360deg); } }
+#toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); max-width: min(92vw, 460px); padding: 12px 18px; border-radius: 12px; background: #2d1e1b; border: 1px solid var(--gold); color: var(--ink); font-size: 14px; font-weight: 600; text-align: center; box-shadow: 0 10px 30px #0008; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 9999; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.connect { margin-top: 26px; }
+.connect-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.connect-card { display: flex; flex-direction: column; gap: 9px; }
+.connect-card .panel-heading { margin-bottom: 4px; }
+.connect-card .panel-heading h3 { font-family: var(--display); font-size: 19px; font-weight: 900; }
+.field-label { font-size: 12px; font-weight: 650; color: var(--muted); }
+.connect-card input { width: 100%; min-height: 48px; background: #1f1512; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 0 13px; }
+.connect-card input::placeholder { color: #96806f; }
+.connect-card input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-color: var(--gold); }
+.connect-card .button { margin-top: 4px; }
+
+.lobby { display: grid; gap: 13px; }
+.lobby-hero { text-align: center; display: grid; justify-items: center; gap: 8px; background: radial-gradient(ellipse at 50% 0%, #33201a, var(--surface) 65%); }
+.lobby-code { font-family: var(--mono); font-size: clamp(40px, 11vw, 64px); font-weight: 800; letter-spacing: .22em; color: var(--gold-bright); padding: 6px 0 2px; text-indent: .22em; }
+.player-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.player-row { display: flex; align-items: center; gap: 11px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: #241813; }
+.player-row strong { font-size: 15px; }
+.player-row .tiny-tag { margin-left: auto; }
+.player-row .tiny-tag + .tiny-tag { margin-left: 0; }
+
+.room-top { margin-bottom: 12px; }
+.room-code-box { display: grid; gap: 2px; }
+.room-code { font-family: var(--mono); font-size: 22px; font-weight: 800; letter-spacing: .18em; color: var(--gold-bright); }
+.row-actions { display: flex; align-items: center; gap: 4px; }
+.banner-offline { margin-bottom: 12px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--pink); background: color-mix(in srgb, var(--pink) 14%, var(--surface)); color: var(--ink); font-size: 13px; font-weight: 600; }
+
+.handoff.waiting { background: radial-gradient(ellipse at 50% 12%, #2a1c2e, var(--surface) 62%); }
+.handoff.waiting .mode-icon { color: var(--gold); }
+.vote-status, .hand-counts { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 12px; }
+.mode-card { cursor: default; }
+
+@media (max-width: 720px) {
+  .connect-grid { grid-template-columns: 1fr; }
+  .lobby-code { letter-spacing: .16em; text-indent: .16em; }
+}
