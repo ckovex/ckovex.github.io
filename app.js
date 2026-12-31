@@ -158,7 +158,11 @@
     main.replaceChildren(document.querySelector('#home-template').content.cloneNode(true));
     document.querySelector('#mode-grid').innerHTML = Object.entries(modes).filter(([id]) => id !== 'mix').map(modeCard).join('');
     const code = new URLSearchParams(location.search).get('room');
-    if (code) { const jc = document.querySelector('#join-code'); if (jc) jc.value = code.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 5); }
+    const cf = document.querySelector('#create-form'), jf = document.querySelector('#join-form');
+    if (code) {
+      const jc = document.querySelector('#join-code'); if (jc) jc.value = code.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 5);
+      if (cf && jf) { cf.hidden = true; jf.hidden = false; }
+    } else if (cf && jf) { cf.hidden = false; jf.hidden = true; }
     fillIcons(main);
     drawLanterns(document.querySelector('.hero-art'));
   }
@@ -664,6 +668,8 @@
     const { action, value } = el.dataset;
     switch (action) {
       case 'focus-create': document.querySelector('#create-name')?.focus(); break;
+      case 'show_join': { const cf = document.querySelector('#create-form'), jf = document.querySelector('#join-form'); if (cf && jf) { cf.hidden = true; jf.hidden = false; document.querySelector('#join-code')?.focus(); } break; }
+      case 'show_create': { const cf = document.querySelector('#create-form'), jf = document.querySelector('#join-form'); if (cf && jf) { jf.hidden = true; cf.hidden = false; document.querySelector('#create-name')?.focus(); } break; }
       case 'close': overlay.close(); break;
       case 'share': share(); break;
       case 'leave': leaveRoom(); break;

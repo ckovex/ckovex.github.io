@@ -62,16 +62,19 @@
           <label class="field-label" for="create-name">你的昵称</label>
           <input id="create-name" name="name" maxlength="24" placeholder="比如：阿威" autocomplete="off" autocapitalize="off" enterkeyhint="go">
           <p class="form-error" id="create-error" role="alert" hidden></p>
+          <p class="muted">创建后自动生成 5 位房间码，把码或邀请链接发给朋友即可。</p>
           <button class="button primary wide" type="submit">创建房间<span data-icon="arrow"></span></button>
+          <button class="back-link" type="button" data-action="show_join">已有房间码？去加入</button>
         </form>
-        <form class="panel connect-card" id="join-form">
+        <form class="panel connect-card" id="join-form" hidden>
           <div class="panel-heading"><h3>加入房间</h3><span class="tiny-tag tint-purple">输房间码</span></div>
           <label class="field-label" for="join-code">房间码</label>
-          <input id="join-code" name="code" maxlength="5" placeholder="5 位字母数字" autocomplete="off" autocapitalize="characters" enterkeyhint="next" style="text-transform:uppercase;letter-spacing:.3em;font-family:var(--mono)">
+          <input id="join-code" name="code" maxlength="5" placeholder="房主给你的 5 位码" autocomplete="off" autocapitalize="characters" enterkeyhint="next" style="text-transform:uppercase;letter-spacing:.3em;font-family:var(--mono)">
           <label class="field-label" for="join-name">你的昵称</label>
           <input id="join-name" name="name" maxlength="24" placeholder="比如：小美" autocomplete="off" autocapitalize="off" enterkeyhint="go">
           <p class="form-error" id="join-error" role="alert" hidden></p>
           <button class="button secondary wide" type="submit">加入房间<span data-icon="arrow"></span></button>
+          <button class="back-link" type="button" data-action="show_create">没有码？创建房间</button>
         </form>
       </div>
     </section>
