@@ -394,3 +394,34 @@ button.nian-card.selected .card-name { color: #6b4a26; }
   .connect-grid { grid-template-columns: 1fr; }
   .lobby-code { letter-spacing: .16em; text-indent: .16em; }
 }
+
+/* —— 扩展玩法：数字炸弹 / 谁是卧底 / 两真一假 / 猜价格 —— */
+.bomb-range { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 4px; font: 900 clamp(30px, 8vw, 46px) var(--mono); color: var(--gold-bright); }
+.bomb-range i { font-style: normal; color: var(--muted); font-size: .6em; }
+.num-row { display: flex; gap: 8px; margin: 12px 0; }
+.num-input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: #291a16; color: var(--ink); font: 700 17px var(--mono); }
+.num-input.text { font: 500 15px var(--body); }
+.num-input:focus { outline: none; border-color: var(--gold-bright); }
+.num-row .button { flex: 0 0 auto; }
+.word-banner { margin: 0 0 12px; padding: 14px; border-radius: 13px; border: 1px solid #8a5a2466; background: linear-gradient(160deg, #332013, #241810); text-align: center; }
+.word-banner strong { display: block; font-family: var(--display); font-size: clamp(24px, 6vw, 34px); font-weight: 900; color: var(--gold-bright); margin-top: 4px; }
+.desc-list { display: grid; gap: 8px; margin: 12px 0; }
+.desc-row { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 11px; background: #ffffff06; border: 1px solid var(--line); font-size: 14px; }
+.desc-row span { overflow-wrap: anywhere; }
+.statement-list { display: grid; gap: 8px; margin: 12px 0; }
+.statement-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; background: #ffffff06; border: 1px solid var(--line); font-size: 14px; }
+.statement-row b { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #ffffff10; font: 700 13px var(--mono); }
+.statement-row span { flex: 1; overflow-wrap: anywhere; }
+.statement-row em { flex: 0 0 auto; font-style: normal; font: 700 12px var(--mono); color: var(--muted); }
+.statement-row.lie { border-color: #e0443c88; background: #4a1e1833; }
+.statement-row.lie em { color: #ff9d94; }
+.tt-form { display: grid; gap: 8px; }
+.price-item { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 14px; border-radius: 13px; background: #ffffff06; border: 1px solid var(--line); }
+.price-item > span { font-size: 34px; }
+.price-item strong { display: block; font-size: 17px; }
+.price-item p { font-size: 12px; color: var(--muted); }
+.guess-list.static { margin: 12px 0; }
+.guess-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 11px; background: #ffffff06; border: 1px solid var(--line); font-size: 14px; }
+.guess-row em { font-style: normal; font: 700 12px var(--mono); color: var(--muted); }
+.guess-row.closest { border-color: #6ba87788; background: #1c2e1e55; }
+.guess-row.closest em { color: #9fd0a9; }

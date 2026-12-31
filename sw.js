@@ -1,5 +1,5 @@
-const cacheName = 'midnight-club-v6';
-const assets = ['./', 'index.html', 'styles.css', 'game.js', 'nian.js', 'dice.js', 'art.js', 'config.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const cacheName = 'midnight-club-v7';
+const assets = ['./', 'index.html', 'styles.css', 'game.js', 'nian.js', 'dice.js', 'extra.js', 'art.js', 'config.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const appURLs = new Set(assets.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {
   self.skipWaiting();

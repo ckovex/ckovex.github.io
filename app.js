@@ -32,9 +32,9 @@
     door: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8m4-9-4-4m4 4-4 4m4-4H9"/>',
     crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8Z"/>',
   };
-  const modes = { mix: { name: '混合派对', icon: 'spark', theme: 'lime', category: '三种轮换' }, ...G.modes, nian: { name: '年兽牌', icon: 'mask', theme: 'red', category: 'bluff 对决', desc: '暗扣牌声称是主题牌，谁在骗人？偷看邻座一张牌，质疑还是跟牌。', rule: '2–7 人，每人 5 张牌。每轮随机一个主题（🧨鞭炮/🥟饺子/🧧红包）。出牌时暗扣 1–3 张声称全是主题牌，下家选择跟牌或质疑。质疑成功（有假牌）出牌者 −2 质疑者 +2；质疑失败（全真）反过来。🎆烟花算任何牌。👻年兽被质疑时不扣分，但除出牌者外全员亮一张手牌。发牌时每人偷看左手边邻座一张牌。5 轮比总分。' }, dice: { name: '大话骰', icon: 'dice', theme: 'blue', category: '骰盅对决', desc: '桌上传说的吹牛骰。每人手机里藏自己的骰子。', rule: '2–8 人，每人 5 颗骰子，1 是癞子算任意点数。轮流叫价「N 个 X 点」，数量或点数必须加码，否则只能质疑。质疑后全桌亮骰：总数够叫价则质疑者 −2 叫价者 +2，不够则反过来。5 轮比总分。' } };
-  const MODE_MIN = { nian: 2, dice: 2 };
-  const MODE_MAX = { nian: 7, dice: 8 };
+  const modes = { mix: { name: '混合派对', icon: 'spark', theme: 'lime', category: '三种轮换' }, ...G.modes, nian: { name: '年兽牌', icon: 'mask', theme: 'red', category: 'bluff 对决', desc: '暗扣牌声称是主题牌，谁在骗人？偷看邻座一张牌，质疑还是跟牌。', rule: '2–7 人，每人 5 张牌。每轮随机一个主题（🧨鞭炮/🥟饺子/🧧红包）。出牌时暗扣 1–3 张声称全是主题牌，下家选择跟牌或质疑。质疑成功（有假牌）出牌者 −2 质疑者 +2；质疑失败（全真）反过来。🎆烟花算任何牌。👻年兽被质疑时不扣分，但除出牌者外全员亮一张手牌。发牌时每人偷看左手边邻座一张牌。5 轮比总分。' }, dice: { name: '大话骰', icon: 'dice', theme: 'blue', category: '骰盅对决', desc: '桌上传说的吹牛骰。每人手机里藏自己的骰子。', rule: '2–8 人，每人 5 颗骰子，1 是癞子算任意点数。轮流叫价「N 个 X 点」，数量或点数必须加码，否则只能质疑。质疑后全桌亮骰：总数够叫价则质疑者 −2 叫价者 +2，不够则反过来。5 轮比总分。' }, bomb: { name: '数字炸弹', icon: 'flame', theme: 'peach', category: '心跳收窄', desc: '1–100 藏一个数，范围越猜越窄，踩中即爆。', rule: '2–10 人，5 轮。系统暗藏 1–100 一个数，轮流猜；猜小则下限抬高、猜大则上限压低。踩中炸弹者 −2 分。' }, undercover: { name: '谁是卧底', icon: 'eye', theme: 'purple', category: '描述博弈', desc: '每人一个词，卧底词不同，描述后投票揪出。', rule: '3–8 人，3 轮。多数人拿平民词、一人拿相近卧底词。轮流一句话描述（不能念词），再全员投票。投出卧底平民胜，否则卧底胜；胜方 +2 分。' }, twotruths: { name: '两真一假', icon: 'chat', theme: 'pink', category: '识破谎言', desc: '作者写三条事一条假，其他人猜哪条假。', rule: '2–8 人，每人当一次作者。作者写三条关于自己的事（一假），其他人猜哪条假。猜中 +2 分；作者每骗到一人 +1 分。' }, price: { name: '猜价格', icon: 'trophy', theme: 'blue', category: '全员出价', desc: '出示日常物品，全员秘密出价最接近者得分。', rule: '2–10 人，5 轮。每轮出示一件日常物品，全员秘密出价，最接近真实价格者 +2 分（可并列）。' } };
+  const MODE_MIN = { nian: 2, dice: 2, bomb: 2, undercover: 3, twotruths: 2, price: 2 };
+  const MODE_MAX = { nian: 7, dice: 8, bomb: 10, undercover: 8, twotruths: 8, price: 10 };
   const palette = ['lime', 'purple', 'peach', 'blue', 'pink'];
   const SESSION_KEY = 'midnight-club-session-v1';
   const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -53,6 +53,7 @@
   let offline = false;
   let lastSig = '';
   let draft = { mode: 'mix', count: 3 };
+  let ttLie = null;
   let restoreFocus = null;
   let wasExpired = false;
   let pollTimer = null;
@@ -150,12 +151,12 @@
   }
   function modeCard([id, m], i) {
     return `<div class="mode-card tint-${m.theme}">
-      <span class="card-top"><span class="mode-icon">${icon(m.icon)}</span><span class="card-num">/ 0${i + 1}</span></span>
+      <span class="card-top"><span class="mode-icon">${icon(m.icon)}</span><span class="card-num">/ ${pad(i + 1)}</span></span>
       <span class="mode-info"><span class="mode-category">${m.category}</span><strong>${m.name}</strong><span class="mode-desc">${m.desc}</span></span></div>`;
   }
   function home() {
     main.replaceChildren(document.querySelector('#home-template').content.cloneNode(true));
-    document.querySelector('#mode-grid').innerHTML = [...Object.entries(G.modes).map(modeCard), modeCard(['nian', modes.nian], Object.keys(G.modes).length), modeCard(['dice', modes.dice], Object.keys(G.modes).length + 1)].join('');
+    document.querySelector('#mode-grid').innerHTML = Object.entries(modes).filter(([id]) => id !== 'mix').map(modeCard).join('');
     const code = new URLSearchParams(location.search).get('room');
     if (code) { const jc = document.querySelector('#join-code'); if (jc) jc.value = code.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 5); }
     fillIcons(main);
@@ -179,7 +180,7 @@
     const players = snap.players;
     const cap = MODE_MAX[draft.mode] || 10;
     const min = MODE_MIN[draft.mode] || 2;
-    const fixedRounds = draft.mode === 'nian' || draft.mode === 'dice';
+    const fixedRounds = ['nian', 'dice', 'bomb', 'undercover', 'twotruths', 'price'].includes(draft.mode);
     const enough = players.length >= min;
     main.innerHTML = `<div class="flow lobby">${topbar()}${offlineBanner()}
       <div class="lobby-hero panel">
@@ -194,7 +195,7 @@
       </section>
       ${isHost() ? `<section class="panel"><div class="panel-heading"><h2>开场设置</h2></div>
         <fieldset><legend>玩法</legend><div class="option-grid">${Object.entries(modes).map(([id, m]) => `<label class="option tint-${m.theme}"><input type="radio" name="mode" value="${id}" ${id === draft.mode ? 'checked' : ''}><span>${icon(m.icon)} ${m.name}</span></label>`).join('')}</div></fieldset>
-        ${fixedRounds ? `<fieldset><legend>轮数</legend><div class="option-grid round-options"><label class="option tint-lime"><input type="radio" name="count" value="5" checked><span>5 轮</span></label></div></fieldset>` : `<fieldset><legend>轮数 <span>每轮全员都玩</span></legend><div class="option-grid round-options">${G.presets.map(n => `<label class="option tint-lime"><input type="radio" name="count" value="${n}" ${n === draft.count ? 'checked' : ''}><span>${n} 轮</span></label>`).join('')}</div></fieldset>`}
+        ${fixedRounds ? `<fieldset><legend>轮数</legend><div class="option-grid round-options"><label class="option tint-lime"><input type="radio" name="count" value="${draft.mode === 'undercover' ? 3 : draft.mode === 'twotruths' ? players.length : 5}" checked><span>${draft.mode === 'undercover' ? 3 : draft.mode === 'twotruths' ? players.length : 5} 轮</span></label></div></fieldset>` : `<fieldset><legend>轮数 <span>每轮全员都玩</span></legend><div class="option-grid round-options">${G.presets.map(n => `<label class="option tint-lime"><input type="radio" name="count" value="${n}" ${n === draft.count ? 'checked' : ''}><span>${n} 轮</span></label>`).join('')}</div></fieldset>`}
         <p class="form-error" id="lobby-error" role="alert" hidden></p>
         <button class="button primary wide" type="button" data-action="start_game" ${enough && players.length <= cap ? '' : 'disabled'}>开始比赛 ${icon('arrow')}</button>
         ${players.length > cap ? `<p class="muted">当前玩法最多 ${cap} 人，请换玩法或让多余的朋友先离开。</p>` : ''}
@@ -442,9 +443,113 @@
     fillIcons(main);
   }
 
+  // ---------- 扩展玩法通用 ----------
+  function extraHeader(theme, iconName, name) {
+    return `<div class="match-meta"><span class="tiny-tag tint-${theme}">${icon(iconName)} ${name}</span><span class="round-count">第 <strong>${pad(Math.min(g().round + 1, g().totalRounds))}</strong> / ${pad(g().totalRounds)} 轮</span></div>
+      <div class="round-track" aria-hidden="true">${Array.from({ length: g().totalRounds }, (_, i) => `<i class="${i <= g().round ? 'reached' : ''}"></i>`).join('')}</div>`;
+  }
+  function extraFinal(theme) {
+    const sorted = G.ranking(g().points);
+    const winners = sorted.filter(e => e.place === 1).map(e => escape(nameOf(e.player)));
+    return `<div class="game-card board-card final-card tint-${theme}"><div class="board-intro"><span class="mode-icon tint-${theme}">${icon('trophy')}</span><div><h1>今晚冠军</h1></div></div>
+      <p class="champions">${winners.join('、')}${winners.length > 1 ? ' 并列第一' : ''}</p>
+      <ol class="ranking">${sorted.map(({ player, score, place }) => `<li class="rank-row ${place === 1 ? 'rank-leader' : ''}"><span class="rank-number">${pad(place)}</span>${avatar(player, nameOf(player))}<strong>${escape(nameOf(player))}</strong><b>${score} <small>分</small></b></li>`).join('')}</ol>
+      <div class="play-actions">${isHost() ? `${button('回到大厅', 'back_lobby', { variant: 'secondary' })}${button('原班人马再来一局', 'replay', { icon: 'rotate' })}` : '<p class="muted center-text">等待房主开启下一局…</p>'}</div></div>`;
+  }
+  function extraMatch(theme, iconName, name, content) {
+    main.innerHTML = `<div class="flow match tint-${theme}">${topbar()}${offlineBanner()}${extraHeader(theme, iconName, name)}${content}</div>`;
+    fillIcons(main);
+  }
+  function bombContent() {
+    const x = g();
+    if (x.phase === 'final') return extraFinal('peach');
+    if (x.phase === 'reveal') {
+      const r = x.revealResult;
+      return `<div class="game-card play-card"><div class="nian-result-banner lose"><h1>💥 炸弹爆了</h1><p>炸弹是 ${r.bomb}，${escape(nameOf(r.player))} 猜了 ${r.value} 踩中</p><div class="nian-score-delta"><span class="minus">${escape(nameOf(r.player))} −2</span></div></div>
+        <div class="guess-list static">${x.history.map(hh => `<div class="guess-row"><span>${escape(nameOf(hh.player))} 猜 ${hh.value}</span><em>范围 ${hh.lo}–${hh.hi}</em></div>`).join('')}</div>
+        <div class="play-actions">${hostNext('bomb_next', x.round + 1 >= x.totalRounds ? '公布冠军' : '下一轮')}</div></div>`;
+    }
+    const range = `<div class="bomb-range"><span>${x.lo}</span><i>—</i><span>${x.hi}</span></div><p class="muted center-text">炸弹藏在中间，猜中者 −2 分</p>`;
+    const last = x.lastGuess ? `<p class="muted center-text">上家 ${escape(nameOf(x.lastGuess.player))} 猜了 ${x.lastGuess.value}</p>` : '';
+    if (x.phase === 'handoff') {
+      if (myTurn()) return `<div class="game-card handoff">${avatar(curIdx(), nameOf(curIdx()), 'large')}<h1>轮到你了</h1><p>确认没人偷看，再开始猜。</p><span class="turn-step">范围 ${x.lo}–${x.hi}</span>${button('开始猜', 'bomb_begin', { icon: 'arrow' })}</div>`;
+      return waiting(`等待 ${escape(nameOf(curIdx()))}`, `范围 ${x.lo}–${x.hi}`, '<span class="turn-step">对方确认后开始猜</span>');
+    }
+    if (myTurn()) return `<div class="game-card play-card">${range}<div class="num-row"><input id="bomb-input" class="num-input" type="number" inputmode="numeric" min="${x.lo}" max="${x.hi}" placeholder="${x.lo}–${x.hi}">${button('猜！', 'bomb_guess_submit', { icon: 'flame' })}</div>${last}</div>`;
+    return `<div class="game-card play-card">${range}<div class="prompt"><p>${escape(nameOf(curIdx()))} 正在猜…</p></div>${last}</div>`;
+  }
+  function undercoverContent() {
+    const x = g();
+    if (x.phase === 'final') return extraFinal('purple');
+    if (x.phase === 'reveal') {
+      const r = x.revealResult;
+      const ucWord = r.words[r.undercoverIdx];
+      const civWord = r.words.find((w, i) => i !== r.undercoverIdx);
+      return `<div class="game-card play-card"><div class="nian-result-banner ${r.winner === 'civilian' ? 'truth' : 'lie'}"><h1>${r.winner === 'civilian' ? '平民获胜！' : '卧底获胜！'}</h1><p>${r.eliminated >= 0 ? `投出了 ${escape(nameOf(r.eliminated))}` : '平票，无人出局'}</p></div>
+        <div class="prompt"><span class="eyebrow accent-text">卧底是 ${escape(nameOf(r.undercoverIdx))}</span><h1>卧底词「${escape(ucWord)}」</h1><p>平民词「${escape(civWord)}」</p></div>
+        <div class="play-actions">${hostNext('uc_next', x.round + 1 >= x.totalRounds ? '公布冠军' : '下一轮')}</div></div>`;
+    }
+    const wordBanner = `<div class="word-banner"><span class="eyebrow accent-text">你的词（别念出来）</span><strong>${escape(x.myWord ?? '')}</strong></div>`;
+    const descList = `<div class="desc-list">${x.descriptions.map(d => `<div class="desc-row">${avatar(d.player, nameOf(d.player))}<span><strong>${escape(nameOf(d.player))}</strong>：${escape(d.text)}</span></div>`).join('') || '<p class="muted">还没有描述</p>'}</div>`;
+    if (x.phase === 'describe') {
+      const input = myTurn() ? `<div class="num-row"><input id="uc-desc" class="num-input text" type="text" maxlength="40" placeholder="一句话描述你的词…">${button('提交', 'uc_describe_submit', { icon: 'chat' })}</div>` : `<div class="prompt"><p>${escape(nameOf(curIdx()))} 正在描述…</p></div>`;
+      return `<div class="game-card play-card">${wordBanner}${input}${descList}</div>`;
+    }
+    const myVoted = x.voted.includes(myIndex());
+    const choices = myVoted
+      ? `<div class="vote-status">${x.players.map((n, i) => `<span class="tiny-tag ${x.voted.includes(i) ? 'tint-gold' : ''}">${escape(n)} · ${x.voted.includes(i) ? '已投' : '等待'}</span>`).join('')}</div>`
+      : `<div class="guess-list">${x.players.map((n, i) => i === myIndex() ? '' : `<button type="button" class="guess-button" data-action="uc_vote" data-value="${i}">${avatar(i, n)}<strong>${escape(n)}</strong>${icon('arrow')}</button>`).join('')}</div>`;
+    return `<div class="game-card play-card">${wordBanner}${descList}<div class="prompt"><span class="eyebrow accent-text">投票揪卧底</span><p>谁的描述最不像你的词？</p></div>${choices}</div>`;
+  }
+  function twotruthsContent() {
+    const x = g();
+    if (x.phase === 'final') return extraFinal('pink');
+    if (x.phase === 'reveal') {
+      const r = x.revealResult;
+      return `<div class="game-card play-card"><div class="prompt reveal-prompt"><span class="eyebrow accent-text">揭晓</span><h1>假的是第 ${r.lieIdx + 1} 条</h1></div>
+        <div class="statement-list">${x.statements.map((s, i) => `<div class="statement-row ${i === r.lieIdx ? 'lie' : ''}"><b>${i + 1}</b><span>${escape(s)}</span><em>${i === r.lieIdx ? '假' : '真'}</em></div>`).join('')}</div>
+        <div class="vote-status">${x.players.map((n, i) => i === x.author ? `<span class="tiny-tag">${escape(n)} · 作者</span>` : `<span class="tiny-tag ${r.correct.includes(i) ? 'tint-gold' : ''}">${escape(n)} · ${r.correct.includes(i) ? '猜中 +2' : '被骗'}</span>`).join('')}</div>
+        <div class="play-actions">${hostNext('tt_next', x.round + 1 >= x.totalRounds ? '公布冠军' : '下一位作者')}</div></div>`;
+    }
+    if (x.phase === 'submit') {
+      if (myTurn()) return `<div class="game-card play-card"><div class="prompt"><span class="eyebrow accent-text">你是作者</span><h1>写三条关于自己的事</h1><p>其中一条是假的，别让大家猜中。</p></div>
+        <div class="tt-form"><input id="tt-0" class="num-input text" type="text" maxlength="40" placeholder="第 1 条…"><input id="tt-1" class="num-input text" type="text" maxlength="40" placeholder="第 2 条…"><input id="tt-2" class="num-input text" type="text" maxlength="40" placeholder="第 3 条…">
+        <p class="muted">哪条是假的？点一下标记</p><div class="bid-row">${[0, 1, 2].map(i => `<button type="button" class="bid-pill" data-action="tt_lie_pick" data-value="${i}">第 ${i + 1} 条</button>`).join('')}</div>
+        <div class="play-actions">${button('提交三条', 'tt_submit', { icon: 'check', disabled: true })}</div></div></div>`;
+      return waiting(`等待 ${escape(nameOf(x.author))}`, '作者正在写三条事', '<span class="turn-step">写完后大家猜哪条假</span>');
+    }
+    const isAuthor = myIndex() === x.author;
+    const myVoted = x.voted.includes(myIndex());
+    const list = `<div class="statement-list">${x.statements.map((s, i) => `<div class="statement-row"><b>${i + 1}</b><span>${escape(s)}</span></div>`).join('')}</div>`;
+    const body = isAuthor ? '<div class="prompt"><p>你是作者，等大家猜。</p></div>'
+      : myVoted ? `<div class="vote-status">${x.players.map((n, i) => i === x.author ? '' : `<span class="tiny-tag ${x.voted.includes(i) ? 'tint-gold' : ''}">${escape(n)} · ${x.voted.includes(i) ? '已猜' : '等待'}</span>`).join('')}</div>`
+      : `<div class="bid-row">${[0, 1, 2].map(i => `<button type="button" class="bid-pill face" data-action="tt_vote" data-value="${i}">第 ${i + 1} 条</button>`).join('')}</div>`;
+    return `<div class="game-card play-card"><div class="prompt"><span class="eyebrow accent-text">猜哪条是假的</span><h1>作者：${escape(nameOf(x.author))}</h1></div>${list}${body}</div>`;
+  }
+  function priceContent() {
+    const x = g();
+    if (x.phase === 'final') return extraFinal('blue');
+    const item = `<div class="price-item"><span>${x.item.emoji}</span><div><strong>${escape(x.item.name)}</strong><p>单位：${escape(x.item.unit)}</p></div></div>`;
+    if (x.phase === 'reveal') {
+      const r = x.revealResult;
+      return `<div class="game-card play-card">${item}<div class="prompt reveal-prompt"><span class="eyebrow accent-text">正确答案</span><h1>${r.answer} ${escape(x.item.unit)}</h1></div>
+        <div class="guess-list static">${r.guesses.map(gx => `<div class="guess-row ${r.winners.includes(gx.player) ? 'closest' : ''}"><span>${escape(nameOf(gx.player))} · 出价 ${gx.value}</span><em>${r.winners.includes(gx.player) ? '最接近 +2' : '差 ' + gx.diff}</em></div>`).join('')}</div>
+        <div class="play-actions">${hostNext('price_next', x.round + 1 >= x.totalRounds ? '公布冠军' : '下一轮')}</div></div>`;
+    }
+    const guessed = x.guessed.includes(myIndex());
+    const body = guessed
+      ? `<div class="vote-status">${x.players.map((n, i) => `<span class="tiny-tag ${x.guessed.includes(i) ? 'tint-gold' : ''}">${escape(n)} · ${x.guessed.includes(i) ? '已出价' : '等待'}</span>`).join('')}</div>`
+      : `<div class="num-row"><input id="price-input" class="num-input" type="number" inputmode="numeric" min="0" placeholder="你的出价">${button('出价', 'price_guess_submit', { icon: 'check' })}</div>`;
+    return `<div class="game-card play-card">${item}<div class="prompt"><span class="eyebrow accent-text">秘密出价</span><p>最接近真实价格的人 +2 分。</p></div>${body}</div>`;
+  }
   function match() {
-    if (g().game === 'nian') { nianMatch(); return; }
-    if (g().game === 'dice') { diceMatch(); return; }
+    const game = g().game;
+    if (game === 'nian') { nianMatch(); return; }
+    if (game === 'dice') { diceMatch(); return; }
+    if (game === 'bomb') { extraMatch('peach', 'flame', '数字炸弹', bombContent()); return; }
+    if (game === 'undercover') { extraMatch('purple', 'eye', '谁是卧底', undercoverContent()); return; }
+    if (game === 'twotruths') { extraMatch('pink', 'chat', '两真一假', twotruthsContent()); return; }
+    if (game === 'price') { extraMatch('blue', 'trophy', '猜价格', priceContent()); return; }
     partyMatch();
   }
 
@@ -586,8 +691,31 @@
       case 'dice_raise': send('dice_raise'); break;
       case 'dice_challenge': send('dice_challenge'); break;
       case 'dice_next': send('dice_next'); break;
+      case 'bomb_begin': send('bomb_begin'); break;
+      case 'bomb_guess_submit': { const v = document.querySelector('#bomb-input')?.value; if (v == null || v === '') { toast('先填一个数。'); break; } send('bomb_guess', { v: Number(v) }); break; }
+      case 'bomb_next': send('bomb_next'); break;
+      case 'uc_describe_submit': { const t = document.querySelector('#uc-desc')?.value.trim(); if (!t) { toast('写一句描述。'); break; } send('uc_describe', { text: t }); break; }
+      case 'uc_vote': send('uc_vote', { target: Number(value) }); break;
+      case 'uc_next': send('uc_next'); break;
+      case 'tt_lie_pick': {
+        ttLie = Number(value);
+        main.querySelectorAll('[data-action="tt_lie_pick"]').forEach(b => b.classList.toggle('selected', Number(b.dataset.value) === ttLie));
+        const sb = main.querySelector('[data-action="tt_submit"]'); if (sb) sb.disabled = false;
+        break;
+      }
+      case 'tt_submit': {
+        const texts = [0, 1, 2].map(i => document.querySelector('#tt-' + i)?.value.trim() || '');
+        if (texts.some(t => !t)) { toast('三条都要写满。'); break; }
+        if (ttLie == null) { toast('先标记哪条是假的。'); break; }
+        send('tt_submit', { statements: texts, lie: ttLie });
+        break;
+      }
+      case 'tt_vote': send('tt_vote', { target: Number(value) }); break;
+      case 'tt_next': send('tt_next'); break;
+      case 'price_guess_submit': { const v = document.querySelector('#price-input')?.value; if (v == null || v === '') { toast('先出价。'); break; } send('price_guess', { v: Number(v) }); break; }
+      case 'price_next': send('price_next'); break;
       case 'score': if (g()) dialog('实时积分榜', `${ranking()}<p class="dialog-copy">排名相同表示当前同分。</p>`); break;
-      case 'rules': dialog('这桌怎么玩？', `<p class="dialog-copy">创建房间后，朋友各自用手机输房间码加入。每人只控制自己，轮到你时界面会自动变成你的操作。房主负责开局和推进。累计积分最高的人赢，同分并列。</p><div class="rule-list">${Object.values(G.modes).map(m => `<div class="rule tint-${m.theme}"><span class="mode-icon">${icon(m.icon)}</span><div><strong>${m.name}</strong><p>${m.rule}</p></div></div>`).join('')}<div class="rule tint-red"><span class="mode-icon">${icon('mask')}</span><div><strong>年兽牌</strong><p>${modes.nian.rule}</p></div></div><div class="rule tint-blue"><span class="mode-icon">${icon('dice')}</span><div><strong>大话骰</strong><p>${modes.dice.rule}</p></div></div></div><p class="dialog-copy">喝什么自选，不喝也能拿冠军；任何回合都可跳过不强迫。</p>`); break;
+      case 'rules': dialog('这桌怎么玩？', `<p class="dialog-copy">创建房间后，朋友各自用手机输房间码加入。每人只控制自己，轮到你时界面会自动变成你的操作。房主负责开局和推进。累计积分最高的人赢，同分并列。</p><div class="rule-list">${Object.values(modes).filter(m => m.rule).map(m => `<div class="rule tint-${m.theme}"><span class="mode-icon">${icon(m.icon)}</span><div><strong>${m.name}</strong><p>${m.rule}</p></div></div>`).join('')}</div><p class="dialog-copy">喝什么自选，不喝也能拿冠军；任何回合都可跳过不强迫。</p>`); break;
       case 'clock': dialog('跨年倒计时', `<div class="clock-full" id="clock-full" role="timer">${['天', '时', '分', '秒'].map(unit => `<div><strong>00</strong><span>${unit}</span></div>`).join('')}</div><p class="dialog-copy" id="clock-caption"></p>`); break;
     }
   });
