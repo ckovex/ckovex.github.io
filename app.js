@@ -32,8 +32,8 @@
     door: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8m4-9-4-4m4 4-4 4m4-4H9"/>',
     crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8Z"/>',
   };
-  const modes = { mix: { name: '混合派对', icon: 'spark', theme: 'lime', category: '三种轮换' }, ...G.modes, nian: { name: '年兽牌', icon: 'mask', theme: 'red', category: 'bluff 对决', desc: '暗扣牌声称是主题牌，谁在骗人？偷看邻座一张牌，质疑还是跟牌。', rule: '3–7 人，每人 5 张牌。每轮随机一个主题（🧨鞭炮/🥟饺子/🧧红包）。出牌时暗扣 1–3 张声称全是主题牌，下家选择跟牌或质疑。质疑成功（有假牌）出牌者 −2 质疑者 +2；质疑失败（全真）反过来。🎆烟花算任何牌。👻年兽被质疑时不扣分，但除出牌者外全员亮一张手牌。发牌时每人偷看左手边邻座一张牌。5 轮比总分。' }, dice: { name: '大话骰', icon: 'dice', theme: 'blue', category: '骰盅对决', desc: '桌上传说的吹牛骰。每人手机里藏自己的骰子。', rule: '3–8 人，每人 5 颗骰子，1 是癞子算任意点数。轮流叫价「N 个 X 点」，数量或点数必须加码，否则只能质疑。质疑后全桌亮骰：总数够叫价则质疑者 −2 叫价者 +2，不够则反过来。5 轮比总分。' } };
-  const MODE_MIN = { nian: 3, dice: 3 };
+  const modes = { mix: { name: '混合派对', icon: 'spark', theme: 'lime', category: '三种轮换' }, ...G.modes, nian: { name: '年兽牌', icon: 'mask', theme: 'red', category: 'bluff 对决', desc: '暗扣牌声称是主题牌，谁在骗人？偷看邻座一张牌，质疑还是跟牌。', rule: '2–7 人，每人 5 张牌。每轮随机一个主题（🧨鞭炮/🥟饺子/🧧红包）。出牌时暗扣 1–3 张声称全是主题牌，下家选择跟牌或质疑。质疑成功（有假牌）出牌者 −2 质疑者 +2；质疑失败（全真）反过来。🎆烟花算任何牌。👻年兽被质疑时不扣分，但除出牌者外全员亮一张手牌。发牌时每人偷看左手边邻座一张牌。5 轮比总分。' }, dice: { name: '大话骰', icon: 'dice', theme: 'blue', category: '骰盅对决', desc: '桌上传说的吹牛骰。每人手机里藏自己的骰子。', rule: '2–8 人，每人 5 颗骰子，1 是癞子算任意点数。轮流叫价「N 个 X 点」，数量或点数必须加码，否则只能质疑。质疑后全桌亮骰：总数够叫价则质疑者 −2 叫价者 +2，不够则反过来。5 轮比总分。' } };
+  const MODE_MIN = { nian: 2, dice: 2 };
   const MODE_MAX = { nian: 7, dice: 8 };
   const palette = ['lime', 'purple', 'peach', 'blue', 'pink'];
   const SESSION_KEY = 'midnight-club-session-v1';
@@ -178,7 +178,7 @@
   function lobby() {
     const players = snap.players;
     const cap = MODE_MAX[draft.mode] || 10;
-    const min = MODE_MIN[draft.mode] || 3;
+    const min = MODE_MIN[draft.mode] || 2;
     const fixedRounds = draft.mode === 'nian' || draft.mode === 'dice';
     const enough = players.length >= min;
     main.innerHTML = `<div class="flow lobby">${topbar()}${offlineBanner()}

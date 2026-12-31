@@ -81,7 +81,7 @@
     return result;
   }
   function buildNames(input) {
-    if (input.length < 3 || input.length > 10) throw new RangeError('需要 3–10 位玩家。');
+    if (input.length < 2 || input.length > 10) throw new RangeError('需要 2–10 位玩家。');
     const names = input.map((s, i) => s.trim() || `玩家 ${i + 1}`);
     if (names.some(name => [...name].length > 12)) throw new RangeError('昵称最多 12 个字。');
     if (new Set(names.map(name => name.normalize('NFKC').toLowerCase())).size !== names.length) throw new RangeError('有重复昵称，改一下就能开赛。');

@@ -13,7 +13,7 @@
   }
 
   function create(names, random = Math.random) {
-    if (names.length < 3 || names.length > 8) throw new RangeError('大话骰需要 3–8 位玩家。');
+    if (names.length < 2 || names.length > 8) throw new RangeError('大话骰需要 2–8 位玩家。');
     const players = names.map((s, i) => s.trim() || `玩家 ${i + 1}`);
     if (players.some(n => [...n].length > 12)) throw new RangeError('昵称最多 12 个字。');
     if (new Set(players.map(n => n.normalize('NFKC').toLowerCase())).size !== players.length) throw new RangeError('有重复昵称，改一下就能开赛。');
